@@ -51,7 +51,100 @@ networks:
   coco-net:
 ```
 
+Replace `<coco-folder>` with the path to the CoCo server source code.
+
 This file defines two services: one for the [MongoDB](https://www.mongodb.com) database and another for the CoCo application server. The two services are connected via a custom network called `coco-net`.
+
+## Transformers
+
+CoCo can use transformers to define the reactive behavior of the system. In particular, CoCo can be integrated with [Rasa](https://rasa.com) transformers to enable reactive behaviour definition through stories. To enable this feature, you need to compile CoCo with the `ENABLE_TRANSFORMER` flag set to `ON`. Additionally, you need to provide the path to the Rasa transformers in the `TRANSFORMER_HOST` environment variable. Here's an example configuration:
+
+```yaml
+services:
+  coco-db:
+    container_name: coco-db
+    image: mongo
+    restart: always
+    networks:
+      - coco-net
+
+  coco:
+    container_name: coco
+    build:
+      context: <coco-folder>
+      args:
+        - ENABLE_TRANSFORMER=ON
+    ports:
+      - "8080:8080"
+    networks:
+      - coco-net
+    depends_on:
+      - coco-db
+    restart: always
+    environment:
+      - MONGODB_HOST=coco-db
+      - TRANSFORMER_HOST=<transformer-host>
+
+networks:
+  coco-net:
+```
+
+Replace `<transformer-host>` with the path to the Rasa transformers.
+
+### Running a Rasa server in a Docker container
+
+To run a Rasa server in a Docker container, you can create a new Rasa project and add the following `Dockerfile` to the project directory:
+
+```Dockerfile
+FROM rasa/rasa
+
+COPY . /app
+
+WORKDIR /app
+
+RUN rasa train
+
+CMD ["rasa", "run", "-m", "models", "--enable-api"]
+```
+
+This `Dockerfile` will build a Docker image based on the official Rasa image, copy the project files to the container, train the model, and start the Rasa server.
+
+You can then include the path to the Rasa server in the `TRANSFORMER_HOST` environment variable in the CoCo configuration file:
+
+```yaml
+services:
+  coco-db:
+    container_name: coco-db
+    image: mongo
+    restart: always
+    networks:
+      - coco-net
+
+  coco-transformer:
+    container_name: coco-transformer
+    build: <rasa-folder>
+    networks:
+      - coco-net
+    restart: always
+  
+  coco:
+    container_name: coco
+    build:
+      context: <coco-folder>
+      args:
+        - ENABLE_TRANSFORMER=ON
+    ports:
+      - "8080:8080"
+    networks:
+      - coco-net
+    depends_on:
+      - coco-db
+      - coco-transformer
+    restart: always
+    environment:
+      - MONGODB_HOST=coco-db
+      - TRANSFORMER_HOST=coco-transformer
+```
 
 # Running the Application
 
