@@ -156,7 +156,7 @@ services:
 Once the configuration file is ready, navigate to the directory where the `compose.yaml` file is located and run the following command:
 
 ```bash
-docker compose up
+docker compose up -d
 ```
 
 Docker will automatically download the MongoDB image and build the CoCo server from the source code. It will then create and start two containers: coco-db and coco.
@@ -188,7 +188,7 @@ Make sure to restart your Docker containers for the changes to take effect:
 
 ```bash
 docker compose down
-docker compose up
+docker compose up -d
 ```
 
 This will ensure that the updated port mapping is applied correctly.
