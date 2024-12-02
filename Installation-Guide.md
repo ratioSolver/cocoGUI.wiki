@@ -47,7 +47,17 @@ This file defines two services: one for the [MongoDB](https://www.mongodb.com) d
 
 ## Transformers
 
-CoCo can use transformers to define the reactive behavior of the system. In particular, CoCo can be integrated with [Rasa](https://rasa.com) transformers to enable reactive behaviour definition through stories. To enable this feature, you need to compile CoCo with the `ENABLE_TRANSFORMER` flag set to `ON`. Additionally, you need to provide the path to the Rasa transformers in the `TRANSFORMER_HOST` environment variable. Here's an example configuration:
+CoCo can use transformers to define the reactive behavior of the system. In particular, CoCo can be integrated with [Rasa](https://rasa.com) transformers to enable reactive behaviour definition through stories. To enable this feature, you need to compile CoCo with the `ENABLE_TRANSFORMER` flag set to `ON`.
+
+Clone the repository from GitHub, including all submodules, by running the following command in your terminal:
+
+```bash
+git clone --recursive -b memory https://github.com/ratioSolver/cocoGUI
+```
+
+This will download the source code along with any required submodules for the project.
+
+Additionally, you need to provide the path to the Rasa transformers in the `TRANSFORMER_HOST` environment variable. Here's an example configuration:
 
 ```yaml
 services:
@@ -61,7 +71,7 @@ services:
   coco:
     container_name: coco
     build:
-      context: <coco-folder>
+      context: .
       args:
         - ENABLE_TRANSFORMER=ON
     ports:
@@ -112,15 +122,20 @@ services:
 
   coco-transformer:
     container_name: coco-transformer
-    build: <rasa-folder>
+    image: rasa/rasa:3.6.20-full
+    restart: always
     networks:
       - coco-net
-    restart: always
-  
+    volumes:
+      - ./:/app
+    command:
+      - run
+      - --enable-api
+
   coco:
     container_name: coco
     build:
-      context: <coco-folder>
+      context: .
       args:
         - ENABLE_TRANSFORMER=ON
     ports:
