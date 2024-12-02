@@ -11,16 +11,6 @@ Follow the on-screen instructions to complete the installation process.
 
 Next, you will need to install [Docker Desktop](https://www.docker.com/products/docker-desktop/). Simply download and install Docker, and follow the steps provided during the installation process.
 
-# Cloning the Repository
-
-Once Docker is installed, clone the repository from GitHub, including all submodules, by running the following command in your terminal:
-
-```bash
-git clone -b memory --recursive https://github.com/ratioSolver/cocoGUI
-```
-
-This will download the source code along with any required submodules for the project.
-
 # Creating the Compose File
 
 To set up the environment for your application, create a compose.yaml file in the same directory where you cloned the repository. This file will contain configuration details to create a multi-container application. Here's a sample configuration for the CoCo application:
@@ -36,7 +26,9 @@ services:
 
   coco:
     container_name: coco
-    build: <coco-folder>
+    image: pstlab/coco
+    build:
+      context: .
     ports:
       - "8080:8080"
     networks:
@@ -50,8 +42,6 @@ services:
 networks:
   coco-net:
 ```
-
-Replace `<coco-folder>` with the path to the CoCo server source code.
 
 This file defines two services: one for the [MongoDB](https://www.mongodb.com) database and another for the CoCo application server. The two services are connected via a custom network called `coco-net`.
 
